@@ -7146,8 +7146,8 @@ async function addExpense() {
 
   const amtStr = await askText('Expense amount (Rs):');
   if (amtStr === null) return;
-  const amt = parseFloat(amtStr) || 0;
-  if (!amt || amt <= 0) { showToast('Valid amount required', 'error'); return; }
+  const amt = parseFloat(amtStr);
+  if (String(amtStr).trim() === '' || isNaN(amt) || amt < 0) { showToast('Valid amount required (0 or more)', 'error'); return; }
 
   if (!isFinance && amt > cashInHand) {
     if (!confirm('⚠️ Expense (Rs ' + amt + ') exceeds cash in drawer (Rs ' + cashInHand + ').\n\nRecord anyway?')) return;
@@ -9324,10 +9324,10 @@ async function submitDeclaration() {
     const desc = expGetDesc(row, 'decl-exp');
     const amtV = row.querySelector('.decl-exp-amt').value;
     if (!desc && amtV === '') return;
-    if (!desc || amtV === '' || isNaN(Number(amtV)) || Number(amtV) <= 0) { expBad = true; return; }
+    if (!desc || amtV === '' || isNaN(Number(amtV)) || Number(amtV) < 0) { expBad = true; return; }
     expItems.push({ desc: desc, amount: Math.round(Number(amtV)), type: row.querySelector('.decl-exp-type').value });
   });
-  if (expBad) { showToast('Each expense needs a description and an amount above 0', 'error'); return; }
+  if (expBad) { showToast('Each expense needs a description and a valid amount (0 or more)', 'error'); return; }
   const exp = expItems.filter(i => i.type !== 'finance').reduce((s, i) => s + i.amount, 0);
   let reason = null;
   if (_declAttempt > 1) {
@@ -9449,10 +9449,10 @@ async function saveXcEdit() {
     const desc = expGetDesc(row, 'xce-exp');
     const amtV = row.querySelector('.xce-amt').value;
     if (!desc && amtV === '') return;
-    if (!desc || amtV === '' || isNaN(Number(amtV)) || Number(amtV) <= 0) { bad = true; return; }
+    if (!desc || amtV === '' || isNaN(Number(amtV)) || Number(amtV) < 0) { bad = true; return; }
     expItems.push({ desc: desc, amount: Number(amtV), type: row.querySelector('.xce-type').value });
   });
-  if (bad) { showToast('Each expense needs a description and an amount above 0', 'error'); return; }
+  if (bad) { showToast('Each expense needs a description and a valid amount (0 or more)', 'error'); return; }
   const exp = expItems.filter(i => i.type !== 'finance').reduce((s, i) => s + i.amount, 0);
 
   if (!confirm('Save these figures?\n\nCash: Rs ' + Number(cashV) + '\nOnline: Rs ' + Number(onlineV) + '\nExpenses: Rs ' + exp)) return;
@@ -9526,9 +9526,10 @@ async function savePxe() {
   if (!isOnline) { showToast('No internet connection', 'error'); return; }
   if (!_pxeId) {                                   // ── creating a missing expense ──
     const nd = expGetDesc(document.getElementById('pxe-desc-wrap'), 'pxe');
-    const na = Math.round(Number(document.getElementById('pxe-amt').value));
+    const naRaw = document.getElementById('pxe-amt').value;
+    const na = Math.round(Number(naRaw));
     if (!nd) { showToast('Pick or type what the expense was for', 'error'); return; }
-    if (!na || na <= 0) { showToast('Amount must be above 0', 'error'); return; }
+    if (String(naRaw).trim() === '' || isNaN(na) || na < 0) { showToast('Amount must be 0 or more', 'error'); return; }
     const fin = document.getElementById('pxe-type').value === 'finance';
     const txt = (fin ? '[FINANCE] ' : '') + nd;
     // time it 1 minute before the shift ended so it falls inside that cashier's window
@@ -9552,9 +9553,10 @@ async function savePxe() {
     return;
   }
   const desc = expGetDesc(document.getElementById('pxe-desc-wrap'), 'pxe');
-  const amt = Math.round(Number(document.getElementById('pxe-amt').value));
+  const amtRaw = document.getElementById('pxe-amt').value;
+  const amt = Math.round(Number(amtRaw));
   if (!desc) { showToast('Pick or type what the expense was for', 'error'); return; }
-  if (!amt || amt <= 0) { showToast('Amount must be above 0', 'error'); return; }
+  if (String(amtRaw).trim() === '' || isNaN(amt) || amt < 0) { showToast('Amount must be 0 or more', 'error'); return; }
   const isFin = document.getElementById('pxe-type').value === 'finance';
   const text = (isFin ? '[FINANCE] ' : '') + desc;
   const btn = document.getElementById('pxe-save-btn');
