@@ -2119,7 +2119,7 @@ async function doLogin() {
         .select('attempt_no,has_mismatch')
         .eq('branch', activeBranch).eq('staff', staffRecord.name)
         .gte('shift_end', _dtLocalToISO(bizDayFrom()));
-      if ((_done || []).some(r => r.has_mismatch === false || (r.attempt_no || 1) >= 2)) {
+      if ((_done || []).length > 0) {
         showLoginErr('🔒 Your shift is already closed for today. You can log in again after the Admin closes the day.');
         return;
       }
