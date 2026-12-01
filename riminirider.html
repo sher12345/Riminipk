@@ -231,8 +231,8 @@ main{padding:calc(52px + var(--sat)) 16px calc(96px + var(--sab))}
 <script>
 /* ── Two separate projects. Orders, attendance, settlement and push subscriptions are ALWAYS read/written on the project the order belongs to. ── */
 const SRCS={
- OX:{key:'OX',name:'OvenX',emoji:'🍕',url:'https://frjcefugnvitexxcated.supabase.co',anon:'sb_publishable_iymHBHXzWCXmXI4yUfQ_XQ__5EW47HJ',pin:'1234'},
- RM:{key:'RM',name:'Rimini',emoji:'🍨',url:'https://htlqprvfbmjydpfqcbhd.supabase.co',anon:'sb_publishable_GJLVXKbQUYZHX-Q84hRAAA_JoGC8JCt',pin:'1234'}
+ OX:{key:'OX',name:'OvenX',emoji:'🍕',url:'https://frjcefugnvitexxcated.supabase.co',anon:'sb_publishable_iymHBHXzWCXmXI4yUfQ_XQ__5EW47HJ'},
+ RM:{key:'RM',name:'Rimini',emoji:'🍨',url:'https://htlqprvfbmjydpfqcbhd.supabase.co',anon:'sb_publishable_GJLVXKbQUYZHX-Q84hRAAA_JoGC8JCt'}
 };
 Object.values(SRCS).forEach(s=>{s.ok=!String(s.anon).startsWith('PASTE');s.sb=s.ok?supabase.createClient(s.url,s.anon):null;s.rid=null;s.act=[];s.done=[];s.err=null;s.idsCache={t:0,ids:[]}});
 let ACTIVE=[];
@@ -423,7 +423,7 @@ ${o.customer_name?`<p>👤 ${esc(o.customer_name)}</p>`:''}${o.phone?`<p style="
 ${pm?`<span class="pm" style="background:${pm[2]};color:${pm[1]}">${pm[0]}</span>${cr?'<span style="font-size:12px;color:var(--red);margin-left:8px;font-weight:700">— not collected</span>':''}`:''}
 <div class="hit">${items.map(it=>`<div class="it"><em>${esc(it.qty)}${it.qty!=='•'?'×':''}</em><div>${esc(it.name)}${it.notes.filter(n=>n&&n!=='Smart Add-on'&&n!=='Add-on').map(n=>`<small>${esc(n)}</small>`).join('')}</div></div>`).join('')||'<p>—</p>'}</div>
 <div class="times"><span>🕐 Received <b>${tm(o.created_at)}</b></span><span>✅ Delivered <b class="g">${tm(o.completed_at)}</b></span></div>
-<button class="settle ${o.settled?'ok':''}" onclick="settleOrder('${s.key}','${esc(o.id)}',${!o.settled})">${o.settled?'✅ HISAB DONE'+(o.settled_at?' · '+tm(o.settled_at):''):'💰 MARK HISAB DONE (Manager)'}</button>
+${o.settled?`<div class="settle ok" style="display:flex;align-items:center;justify-content:center">✅ HISAB DONE${o.settled_at?' · '+tm(o.settled_at):''}</div>`:''}
 <div class="mini"><div class="row"><span>Shop amount</span><b class="num">${fmt(shop)}</b></div><div class="row"><span>Delivery fee</span><b class="num" style="color:var(--green)">${fmt(fee)}</b></div>
 ${disc>0?`<div class="row"><span>Discount applied</span><b class="num" style="color:var(--red)">−${fmt(disc)}</b></div>`:''}
 <div class="row">${non?`<span style="color:var(--green);font-weight:700">💵 Pay to rider (delivery fee)</span><b class="num" style="color:var(--green)">${fmt(fee)}</b>`:`<span style="color:var(--blue);font-weight:700">Hand over to shop (food + tax)</span><b class="num" style="color:var(--blue)">${fmt(shop+tax)}</b>`}</div>
@@ -434,9 +434,6 @@ ${payRider>0?`<p style="color:var(--blue);font-weight:700;margin-top:8px">Shop p
 function renderCompleted(){const el=$('completed-list');
 el.innerHTML=ACTIVE.map(s=>`<div class="bh ${s.key}">${s.emoji} ${esc(s.name.toUpperCase())} — hisab</div>`+histBlock(s.done,s)).join('')}
 
-async function settleOrder(k,id,done){const s=SRCS[k];const pin=await ask({title:s.name+' manager PIN',sub:done?'Confirm the money was received by '+s.name+'.':'Confirm to undo this settlement.',input:'password',mode:'numeric',ph:'PIN',opts:[{label:'Confirm',val:1,cls:'grn'}]});
-if(pin===null)return;if(pin!==s.pin){showToast('Wrong PIN','error');return}
-try{const{error}=await s.sb.from('kitchen_orders').update({settled:done,settled_at:done?new Date().toISOString():null}).eq('id',id);if(error)throw error;showToast(done?'Marked settled · '+s.name:'Settlement undone',done?'success':'info');loadOrders()}catch(e){showToast('Error: '+e.message,'error')}}
 
 function slipCard(s){const _lastDone=s.done;const LABEL={cash:'Cash',jazzcash:'JazzCash/EasyPaisa',card:'Card',bank:'Bank Transfer',credited:'Credited'};let hand=0,pay=0,fees=0;
 const rows=_lastDone.slice().reverse().map((o,i)=>{const non=NONCASH.includes(o.payment_method),food=(o.subtotal||0)+(o.tax||0),fee=o.delivery_fee||0;fees+=fee;if(!o.settled){if(non)pay+=fee;else hand+=food}
