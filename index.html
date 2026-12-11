@@ -3026,11 +3026,14 @@ body:has(#landing-page:not(.ready)){background:#2a1238!important}
     }
 
     async function initBranchSelector() {
+    // Capture QR parameters BEFORE any async operation.
+    const qrParams = new URLSearchParams(window.location.search);
+
     await loadBranchOpenStatus();
     // Force Chrome to show something immediately
     document.getElementById('branch-selector-screen').style.display = 'flex';
     try {
-        const p = new URLSearchParams(window.location.search);
+        const p = qrParams;
         if (p.has('branch')) {
             const b = p.get('branch').toUpperCase();
             if (BRANCH_CONFIG[b]) {
@@ -4050,7 +4053,7 @@ document.getElementById('loyalty-setup-overlay').style.display = 'none';
     if(target === 'deals') switchTab('deals'); else switchTab('menu'); 
 }
     
-    function renderServiceOptions() { const container = document.getElementById('service-options-container'); let html = `<button class="next-btn btn-3d" onclick="setInitialService('Dine-In')" style="background:#007bff; box-shadow: 0 6px 0px #0056b3;">🍽️ Eat Here (7% SC)</button><button class="next-btn btn-3d" onclick="setInitialService('Takeaway')" style="background:#6c757d; box-shadow: 0 6px 0px #495057;">🥡Pic-kUp</button>`; if (!isQRScan) { html += `<button class="next-btn btn-3d" style="background:var(--red); box-shadow: 0 6px 0px var(--dark-red);" onclick="setInitialService('Delivery')">🚚 Delivery</button>`; } container.innerHTML = html; }
+    function renderServiceOptions() { const container = document.getElementById('service-options-container'); let html = `<button class="next-btn btn-3d" onclick="setInitialService('Dine-In')" style="background:#007bff; box-shadow: 0 6px 0px #0056b3;">🍽️ Eat Here (7% SC)</button><button class="next-btn btn-3d" onclick="setInitialService('Takeaway')" style="background:#6c757d; box-shadow: 0 6px 0px #495057;">🥡Takeaway</button>`; if (!isQRScan) { html += `<button class="next-btn btn-3d" style="background:var(--red); box-shadow: 0 6px 0px var(--dark-red);" onclick="setInitialService('Delivery')">🚚 Delivery</button>`; } container.innerHTML = html; }
 
 function renderTakeawayWelcome() {
     document.getElementById('welcome-msg').innerHTML = "Welcome to <b>Rimini " + (activeBranch ? activeBranch.name : '') + "</b>! 👋<br><small style='color:#888;'>How would you like your order?</small>";
